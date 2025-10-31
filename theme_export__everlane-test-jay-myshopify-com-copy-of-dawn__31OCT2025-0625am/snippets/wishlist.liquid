@@ -1,0 +1,141 @@
+{% layout 'theme' %}
+
+
+<div class="wishlist-page max-w-4xl mx-auto p-6">
+  <div id="wishlist-container" class="wishlist-grid"></div>
+</div>
+
+<style>
+
+/* Wishlist Page Container */
+.wishlist-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 15px;
+}
+
+/* Heading */
+.wishlist-page h1 {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+/* Grid Layout */
+#wishlist-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+/* Product Card */
+.wishlist-card {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: center;
+  padding: 15px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.wishlist-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Product Image */
+.wishlist-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+/* Product Title */
+.wishlist-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+  min-height: 40px;
+}
+
+/* Product Price */
+.wishlist-card p {
+  font-size: 14px;
+  font-weight: 500;
+  color: #e60023;
+  margin-bottom: 10px;
+}
+
+/* Remove Button */
+.remove-wishlist {
+  background: #e60023;
+  color: #fff;
+  border: none;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.remove-wishlist:hover {
+  background: #c2001c;
+}
+
+</style>
+
+<script>
+async function renderWishlist(){
+  let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+  let container = document.getElementById('wishlist-container');
+
+  if(wishlist.length === 0){
+    container.innerHTML = "<p>Your wishlist is empty ❤️</p>";
+    return;
+  }
+
+  let output = "";
+
+  for(let handle of wishlist){
+    try {
+      let res = await fetch(`/products/${handle}.js`);
+      let product = await res.json();
+      
+
+      output += `
+        <div class="wishlist-card">
+    <a href="${product.url}">
+      <img src="${product.featured_image}" alt="${product.title}" />
+      <h3>${product.title}</h3>
+      <p>${(product.price/100).toFixed(2)} ${Shopify.currency.active}</p>
+    </a>
+    <button class="remove-wishlist" data-handle="${product.handle}">Remove</button>
+  </div>
+      `;
+    } catch(err){
+      console.error("Error loading product:", err);
+    }
+  }
+
+  container.innerHTML = output;
+
+  // Remove button action
+  document.querySelectorAll('.remove-wishlist').forEach(btn => {
+    btn.addEventListener('click', function(){
+      let handle = this.dataset.handle;
+      let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+      wishlist = wishlist.filter(h => h !== handle);
+      localStorage.setItem('wishlist', JSON.stringify(wishlist));
+      renderWishlist();
+      document.getElementById('wishlist-count').innerText = wishlist.length;
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', renderWishlist);
+
+</script>

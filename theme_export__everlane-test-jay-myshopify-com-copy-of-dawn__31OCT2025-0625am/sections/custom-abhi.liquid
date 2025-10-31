@@ -1,0 +1,159 @@
+<div class="included-product" style="max-width: 1000px; margin: auto;">
+  <!-- Section Heading -->
+  <h2>{{ section.settings.title }}</h2>
+
+  <!-- Product Title + Description -->
+  <div class="product-title">
+    <h3>{{ product.title }}</h3>
+    <p>{{ section.settings.body }}</p>
+  </div>
+
+  <!-- Variant Dropdown -->
+  <select id="included-product-select" class="included-product-select">
+    {% for variant in product.variant %}
+      <option 
+        value="{{ variant.id }}" 
+        {% if variant.id == product.selected_or_first_available_variant.id %}
+          selected
+        {% endif %}
+      >
+
+        {{ variant.title }}
+      </option>
+    {% endfor %}
+  </select>
+
+  <!-- Included Items -->
+  <ul class="included-product-list">
+    {% for block in section.blocks %}
+      <li 
+        class="included-product-item" 
+        data-variant-id="{{ block.settings.variant_id }}"
+
+      >
+        {% if block.settings.image != blank %}
+          <img src="{{ block.settings.image | img_url: '80x80' }}" alt="{{ block.settings.title }}">
+        {% endif %}
+        <div class="included-text">
+          <h4>{{ block.settings.title }}</h4>
+          <p>{{ block.settings.description }}</p>
+          <p>{{ block.settings.variant_id }}</p>
+        </div>
+        <span class="included-qty">x{{ block.settings.quantity }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <!-- Footer Text + Price -->
+  <div class="included-footer">
+    <p>{{ section.settings.footer_text }}</p>
+    <strong>{{ section.settings.footer_price }}</strong>
+  </div>
+</div>
+
+<style>
+    .included-product-item{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+    }
+</style>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const dropdown = document.getElementById('included-product-select');
+    const items = document.querySelectorAll('.included-product-item');
+    function updateItems() {
+      const selectedId = dropdown.value;
+      items.forEach((item) => {
+        if (item.dataset.variantId === selectedId) {
+          item.style.display = 'flex';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+    dropdown.addEventListener('change', updateItems);
+    updateItems(); // run on load
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Included Product",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title",
+      "default": "See What's Included"
+    },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "Section Description",
+      "default": "Select a package below to view all included items and discover which option is the best fit for your needs."
+    },
+    {
+      "type": "textarea",
+      "id": "footer_text",
+      "label": "Footer Text",
+      "default": "The all-in-one pro kit — Dual laser, rotary support, and indoor-safe filtration for serious metal businesses."
+    },
+    {
+      "type": "text",
+      "id": "footer_price",
+      "label": "Footer Price",
+      "default": "$8,099.00"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Included Item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Item Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Item Title"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Item Description"
+        },
+        {
+          "type": "text",
+          "id": "variant_id",
+          "label": "Variant ID",
+          "info": "Enter the variant ID this item belongs to"
+        },
+        {
+          "type": "number",
+          "id": "quantity",
+          "label": "Quantity",
+          "default": 1
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Included Product Section",
+      "blocks": [
+        { "type": "item" },
+        { "type": "item" },
+        { "type": "item" },
+        { "type": "item" }
+      ]
+    }
+  ]
+}
+{% endschema %}

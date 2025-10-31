@@ -1,0 +1,114 @@
+<div class="icon-features-section">
+  <div class="icon-features-wrapper">
+    {% for block in section.blocks %}
+      <div class="icon-column">
+        <div class="icon-svg">
+          {{ block.settings.icon_svg }}
+        </div>
+        <h4>{{ block.settings.heading }}</h4>
+        <p>{{ block.settings.text }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+.icon-features-section {
+  background: #F5F4F4;
+}
+.icon-features-wrapper {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+  gap: 20px;
+  padding: 40px 0;
+  flex-wrap: wrap;
+}
+.icon-column {
+  flex: 1 !important;
+  min-width: 250px !important;
+  max-width: 33% !important;
+}
+.icon-column h4 {
+  font-weight: 600;
+  font-size: 16px;
+  margin-top: 10px;
+}
+.icon-column p {
+  font-size: 14px;
+  color: #555;
+}
+.icon-svg {
+  margin-bottom: 10px;
+}
+@media screen and (max-width: 768px) {
+  .icon-column {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Icon Features Section",
+  "tag": "section",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature Column",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "icon_svg",
+          "label": "Icon SVG"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Paragraph"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "Icon Features",
+      "category": "Custom",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "heading": "Complimentary Shipping",
+            "text": "Enjoy free shipping on U.S. orders over $100.",
+            "icon_svg": "<svg ...></svg>"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "heading": "Consciously Crafted",
+            "text": "Designed with you and the planet in mind.",
+            "icon_svg": "<svg ...></svg>"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "heading": "Come Say Hi",
+            "text": "We have 11 stores across the U.S.",
+            "icon_svg": "<svg ...></svg>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

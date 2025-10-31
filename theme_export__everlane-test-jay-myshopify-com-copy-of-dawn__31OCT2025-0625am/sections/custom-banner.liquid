@@ -1,0 +1,35 @@
+<section class="custom-banner" style="max-width:1220px;margin:auto;text-align:center;padding: 0 20px">
+  <h2>{{ section.settings.heading }}</h2>
+  <p>{{ section.settings.text }}</p>
+   <img src="{{ section.settings.image | img_url: 'large' }}" alt="Column Image" style="width: 100%;max-width:300px;"/>
+</section>
+
+{% schema %}
+{
+  "name": "Custom Banner",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Welcome!"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "This is your custom section."
+    },
+    {
+        "type": "image_picker",
+        "id": "image",
+        "label": "image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Banner"
+    }
+  ]
+}
+{% endschema %}

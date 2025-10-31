@@ -1,0 +1,110 @@
+{{ 'included-products.css' | asset_url | stylesheet_tag }}
+<div class="included-product">
+  <div style="width:100%;">
+    <h2>{{ section.settings.title }}</h2>
+  </div>
+  {% assign current_product = product %}
+  {% assign selected_variant = product.selected_or_first_available_variant %}
+  <div class="product-title">
+    <h3>{{ current_product.title }}</h3>
+    <p>{{ section.settings.body }}</p>
+  </div>
+  <!-- Variant Dropdown -->
+  <select id="included-product-select" class="included-product-select">
+    {% for variant in current_product.variants %}
+      <option
+        value="{{ variant.id }}"
+        {% if variant.id == selected_variant.id %}
+          selected
+        {% endif %}
+      >
+        {{ variant.title }}
+      </option>
+    {% endfor %}
+  </select>
+  <!-- Included Items List -->
+  <ul class="included-product-list">
+    {% for block in section.blocks %}
+      {% assign item = block.settings.included_metaobject %}
+      {% if item != blank %}
+        {% assign item_variant = item.fields.product_variant %}
+        {% if item_variant.id == selected_variant.id %}
+          <li class="included-product-item" data-variant-id="{{ item_variant.id }}">
+            {% if item.fields.image != blank %}
+              <img src="{{ item.fields.image | img_url: '100x100' }}" alt="{{ item.fields.title }}">
+            {% endif %}
+            <h4>{{ item.fields.title }}</h4>
+            <p>{{ item.fields.description }}</p>
+          </li>
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+  </ul>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const dropdown = document.getElementById('included-product-select');
+    const items = document.querySelectorAll('.included-product-item');
+    function updateItems() {
+      const selectedId = dropdown.value;
+      items.forEach((item) => {
+        if (item.dataset.variantId === selectedId) {
+          item.style.display = 'block';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+    dropdown.addEventListener('change', updateItems);
+    updateItems(); // initialize on page load
+  });
+</script>
+{% schema %}
+{
+  "name": "Included Product",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title",
+      "default": "See What's Included"
+    },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "Section Description",
+      "default": "Select a package below to view all included items and discover which option is the best fit for your needs."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Included Item",
+      "settings": [
+        {
+          "type": "metaobject",
+          "metaobject_type": "included_item",
+          "id": "included_metaobject",
+          "label": "Select Included Item"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Included Product Section",
+      "blocks": [{ "type": "item" }]
+    }
+  ]
+}
+{% endschema %}
+
+
+
+
+
+
+
+
+
+}}

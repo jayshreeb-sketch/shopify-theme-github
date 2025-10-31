@@ -1,0 +1,87 @@
+<div id="myProgress">
+    <div id="progressMessage" style="text-align:center; margin-top:6px; font-size:14px;">
+    Loading...
+  </div>
+  <progress id="myBar" value="0" max="100">0%</progress>
+ 
+</div>
+
+<style>
+  #myProgress {
+    width: 80%;
+    margin: auto;
+    padding: 30px 0;
+  }
+
+  #myBar {
+    width: 100%;
+    appearance: none;
+    height: 20px;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  /* Optional: styling for the bar */
+  #myBar::-webkit-progress-bar {
+    background: #eee;
+    border-radius: 8px;
+  }
+  #myBar::-webkit-progress-value {
+    background: #4caf50;
+    border-radius: 8px;
+    transition: width .3s;
+  }
+  #myBar::-moz-progress-bar {
+    background: #4caf50;
+    transition: width .3s;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "custom_progress_bar",
+  "tag": "section",
+  "presets": [
+    {
+      "name": "custom_progress_bar"
+    }
+  ]
+}
+{% endschema %}
+
+<script>
+  
+  const FREE_SHIPPING_THRESHOLD = 5000 * 100; 
+
+  async function updateProgressBar() {
+    try {
+      const res = await fetch('/cart.js');
+      if (!res.ok) throw new Error('Cart fetch failed');
+      const cart = await res.json();
+      const total = cart.total_price; 
+      const percent = Math.min(100, Math.floor((total / FREE_SHIPPING_THRESHOLD) * 100));
+
+      const bar = document.getElementById('myBar');
+      const msg = document.getElementById('progressMessage');
+
+      bar.value = percent;
+      bar.textContent = percent + '%';
+
+
+      const rupeesTotal = (total / 100).toFixed(2);
+      if (percent >= 100) {
+        msg.textContent = `Cart total: ₹${rupeesTotal} — Free shipping !`;
+      } else {
+        const remaining = ((FREE_SHIPPING_THRESHOLD - total) / 100).toFixed(2);
+        msg.textContent = `Cart total: ₹${rupeesTotal} — ₹${remaining} and more for free shipping.`;
+      }
+    } catch (err) {
+      document.getElementById('progressMessage').textContent = 'Cart loaded error '; 
+      console.error(err);
+    }
+  }
+
+
+  updateProgressBar();
+
+</script>

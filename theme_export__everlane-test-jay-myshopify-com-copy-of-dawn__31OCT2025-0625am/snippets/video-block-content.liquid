@@ -1,0 +1,32 @@
+{% comment %}
+  Renders video depending on block settings:
+  - YouTube/Vimeo (iframe embed)
+  - Uploaded video (Shopify file upload)
+  - Direct MP4 link
+{% endcomment %}
+
+{% case block.settings.video_choice %}
+  {% when "external" %}
+    {% if block.settings.external_video != blank %}
+      <div class="video-wrapper">
+        {{ block.settings.external_video | video_url: 'medium' | video_tag }}
+      </div>
+    {% endif %}
+
+  {% when "uploaded" %}
+    {% if block.settings.uploaded_video != blank %}
+      <div class="video-wrapper">
+        {{ block.settings.uploaded_video | video_tag: controls: true, autoplay: false, muted: false, loop: false }}
+      </div>
+    {% endif %}
+
+  {% when "mp4" %}
+    {% if block.settings.mp4_video_url != blank %}
+      <div class="video-wrapper">
+        <video controls>
+          <source src="{{ block.settings.mp4_video_url }}" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+    {% endif %}
+{% endcase %}

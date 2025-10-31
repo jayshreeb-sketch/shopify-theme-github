@@ -1,0 +1,139 @@
+{% comment %}
+  Tabs + Video Carousel Section
+{% endcomment %}
+
+<div class="tabs-video-carousel" id="section-{{ section.id }}">
+  <!-- Tab Buttons -->
+  <div class="tab-buttons">
+    <button class="tab-btn active" data-tab="tab1-{{ section.id }}">Tab 1</button>
+    <button class="tab-btn" data-tab="tab2-{{ section.id }}">Tab 2</button>
+  </div>
+
+  <!-- Tab 1 Content -->
+  <div id="tab1-{{ section.id }}" class="tab-content active">
+    <div class="video-carousel">
+      {% for block in section.blocks %}
+        {% if block.type == 'tab1_video' %}
+          <div class="video-item">
+           {% section 'custom-video-collection' %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Tab 2 Content -->
+  <div id="tab2-{{ section.id }}" class="tab-content">
+    <div class="video-carousel">
+      {% for block in section.blocks %}
+        {% if block.type == 'tab2_video' %}
+          <div class="video-item">
+            <video 
+              src="{{ block.settings.video_url }}" 
+              {% if block.settings.autoplay %} autoplay muted loop {% endif %}
+              controls
+            ></video>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<style>
+  .tabs-video-carousel {
+    margin: 30px auto;
+    max-width: 1200px;
+  }
+  .tab-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    padding: 8px 16px;
+    border: 1px solid #000;
+    background: #fff;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #000;
+    color: #fff;
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .video-carousel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 15px;
+  }
+  .video-item video {
+    width: 100%;
+    border-radius: 10px;
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll("#section-{{ section.id }} .tab-btn").forEach(btn => {
+      btn.addEventListener("click", function() {
+        const wrapper = btn.closest(".tabs-video-carousel");
+
+        wrapper.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        wrapper.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+
+        btn.classList.add("active");
+        wrapper.querySelector("#" + btn.dataset.tab).classList.add("active");
+      });
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Tabs with Video Carousel",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "tab1_video",
+      "name": "Tab 1 Video",
+      "settings": [
+        {
+          "type": "url",
+          "id": "video_url",
+          "label": "Video URL"
+        },
+        {
+          "type": "checkbox",
+          "id": "autoplay",
+          "label": "Autoplay",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "tab2_video",
+      "name": "Tab 2 Video",
+      "settings": [
+        {
+          "type": "url",
+          "id": "video_url",
+          "label": "Video URL"
+        },
+        {
+          "type": "checkbox",
+          "id": "autoplay",
+          "label": "Autoplay",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Tabs Video Carousel",
+      "category": "video"
+    }
+  ]
+}
+{% endschema %}

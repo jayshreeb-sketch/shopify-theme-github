@@ -1,0 +1,173 @@
+<!-- custom-two-column.liquid -->
+<div class="custom-two-column"
+  style="display: flex;
+  flex-wrap: wrap; 
+  flex-direction: {%if section.settings.flex_direction != blank %}
+                     {{ section.settings.flex_direction }}
+                  {% else %}row{% endif %};
+  gap: {{ section.settings.gap }}px;
+  justify-content: {{ section.settings.justify_content }};
+  padding: {{ section.settings.padding_vertical }}px 0; 
+  background-color: {% if section.settings.section_bg_color != blank %}
+                        {{ section.settings.section_bg_color }}
+                    {% else %}#ffffff{% endif %};">
+
+  {% for block in section.blocks %}
+    <div class="column" style="flex: 1 1 45%; text-align: {% if block.settings.text_alignment != blank %}{{ block.settings.text_alignment }}{% else %}center{% endif %}; max-width: 500px; padding: 0 10px;">
+      <h3 style="margin-top: 20px;">{{ block.settings.heading }}</h3>
+
+      {% if block.settings.image != blank %}
+        <img src="{{ block.settings.image | img_url: 'large' }}" alt="{{ block.settings.heading | escape }}" style="width: 100%; height: auto;" />
+      {% endif %}
+
+      <p style="margin: 10px 0; font-size: {% if block.settings.fontSize != blank %}{{ block.settings.fontSize }}px{% else %}16px{% endif %};">
+        {{ block.settings.description }}
+      </p>
+
+      {% if block.settings.url != blank %}
+        <a href="{{ block.settings.url }}" style="text-decoration: underline; font-size:14px; color:black; cursor:pointer;" rel="noopener">
+          {{ block.settings.link_text }}
+        </a>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+<style>
+  @media screen and (max-width: 768px) {
+    .custom-two-column {
+      padding: 20px 10px;
+    }
+    .custom-two-column .column {
+      padding: 0 10px;
+      flex: 1 1 100%;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Custom Two Column Section",
+  "tag": "section",
+  "max_blocks": 10,
+  "settings": [
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Section background color",
+      "default": "#ffffff"
+    }, 
+    {
+      "type": "select",
+      "id" : "flex_direction",
+      "label" : "Flex direction",
+      "default": "row",
+      "options": [
+        { "value": "row", "label": "Row"},
+        { "value": "column", "label": "Column"},
+        { "value": "row-reverse", "label": "Row Reverse"},
+        { "value": "column-reverse", "label": "Column Reverse"}
+      ]
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap between items (px)",
+      "min": 0,
+      "max": 100,
+      "unit": "px",
+      "step": 5,
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_vertical",
+      "label": "Vertical padding (px)",
+      "min": 0,
+      "max": 100,
+      "unit": "px",
+      "step": 5,
+      "default": 50
+    },
+    {
+      "type": "select",
+      "id": "justify_content",
+      "label": "Justify Content",
+      "default": "center",
+      "options": [
+        { "value": "flex-start", "label": "Start" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "End" },
+        { "value": "space-between", "label": "Space Between" },
+        { "value": "space-around", "label": "Space Around" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Column",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Column Image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Column Title"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Column description goes here."
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Link URL"
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Link Text",
+          "default": "Learn More"
+        },
+        {
+          "type": "radio",
+          "id": "text_alignment",
+          "label": "Text alignment",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "range",
+          "id": "fontSize",
+          "label": "Paragraph font size (px)",
+          "min": 12,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Two Column",
+      "blocks": [
+        { "type": "column" },
+        { "type": "column" }
+      ]
+    }
+  ]
+}
+{% endschema %}

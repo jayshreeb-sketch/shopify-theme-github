@@ -1,0 +1,110 @@
+{% schema %}
+{
+  "name": "Shop the Look",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "main_image",
+      "label": "Main Look Image"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Hotspot Product",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Select Product" },
+        { "type": "range", "id": "top", "min": 0, "max": 100, "step": 1, "label": "Top (%)", "default": 50 },
+        { "type": "range", "id": "left", "min": 0, "max": 100, "step": 1, "label": "Left (%)", "default": 50 }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop the Look",
+      "blocks": [
+        { "type": "product" },
+        { "type": "product" }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+<section class="shop-the-look">
+  <!-- Main Image -->
+  <div class="look-image-wrapper relative">
+    <img 
+      id="look-main-image"
+      src="{{ section.settings.main_image | img_url: '1000x' }}" 
+      alt="Shop the Look"
+      class="w-full rounded-lg"
+    >
+
+    <!-- Hotspots -->
+    {% for block in section.blocks %}
+      {% assign product = all_products[block.settings.product] %}
+      {% if product %}
+        <button 
+          class="hotspot-btn absolute bg-black text-white rounded-full w-8 h-8 flex items-center justify-center cursor-pointer"
+          style="top: {{ block.settings.top }}%; left: {{ block.settings.left }}%; transform: translate(-50%, -50%);"
+          data-product-handle="{{ product.handle }}"
+          data-image="{{ product.featured_image | img_url: '1000x' }}"
+        >
+          +
+        </button>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Quick View Modal -->
+<div id="quickview-modal" class="quickview-modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white p-6 rounded-lg w-96 relative">
+    <button id="quickview-close" class="absolute top-2 right-2 text-gray-600">✕</button>
+    <img class="quickview-img w-full h-64 object-cover rounded-md mb-4" src="" alt="Product">
+    <h2 class="quickview-title text-lg font-bold mb-2"></h2>
+    <p class="quickview-price text-gray-800 font-semibold"></p>
+  </div>
+</div>
+
+<style>
+.hotspot-btn {
+  transition: transform 0.2s ease;
+}
+.hotspot-btn:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+.quickview-modal.active {
+  display: flex !important;
+}
+</style>
+
+<script>
+document.addEventListener("click", function(e) {
+  const btn = e.target.closest(".hotspot-btn");
+  if (btn) {
+    let handle = btn.dataset.productHandle;
+    let newImg = btn.dataset.image;
+
+    // Change main look image
+    document.getElementById("look-main-image").src = newImg;
+
+    // Fetch Quick View product data
+    fetch(`/products/${handle}.js`)
+      .then(res => res.json())
+      .then(product => {
+        document.querySelector(".quickview-title").innerText = product.title;
+        document.querySelector(".quickview-price").innerText = 
+          `₹${(product.price / 100).toFixed(2)}`;
+        document.querySelector(".quickview-img").src = product.images[0];
+        document.getElementById("quickview-modal").classList.add("active");
+      });
+  }
+
+  // Close modal
+  if (e.target.id === "quickview-close" || e.target.id === "quickview-modal") {
+    document.getElementById("quickview-modal").classList.remove("active");
+  }
+});
+</script>

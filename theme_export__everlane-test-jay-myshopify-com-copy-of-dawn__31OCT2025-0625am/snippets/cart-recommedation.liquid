@@ -1,0 +1,73 @@
+{% assign collection = collections[settings.card_recommendation] %}
+
+<div class="cart-recommedation">
+  {% for product in collection.products %}
+
+    {% assign hide_product = false %}
+
+        {% for item in cart.items %}
+          {% if item.product_id == product.id %}
+            {% assign hide_product = true %}
+          {% endif %}
+        {% endfor %}
+
+          {%- if product.available == false -%}
+            {% assign hide_product = true %}
+          {%- endif -%}
+
+    <div
+      class="recommendation-item"
+      {% if hide_product %}
+        style="display:none;"
+      {% endif %}
+    >
+      {% render 'card-product-cart',
+        card_product: product,
+        media_aspect_ratio: section.settings.image_ratio,
+        image_shape: section.settings.image_shape,
+        show_secondary_image: section.settings.show_secondary_image,
+        show_vendor: section.settings.show_vendor,
+        show_rating: section.settings.show_rating,
+        lazy_load: lazy_load,
+        skip_styles: skip_card_product_styles,
+        quick_add: section.settings.quick_add,
+        section_id: section.id
+      %}
+
+      {% render 'buy-buttons', product: product %}
+    </div>
+    
+{% endfor %} 
+</div>
+
+<style>
+  .cart-recommedation {
+    overflow-y: hidden;
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    padding: 16px 10px;
+    min-height: 300px;
+    white-space: nowrap;
+  }
+
+  .cart-recommedation::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cart-recommedation .recommendation-item {
+    flex: 0 0 auto;
+    min-width: 240px;
+    scroll-snap-align: start;
+  }
+
+  .cart-recommedation .product-card-wrapper {
+    flex: 0 0 auto;
+    width: 220px;
+    min-width: 220px;
+    scroll-snap-align: start;
+  }
+</style>

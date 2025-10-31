@@ -1,0 +1,138 @@
+{% schema %}
+{
+  "name": "Product Tabs",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection_one",
+      "label": "First Collection (Tab 1)"
+    },
+    {
+      "type": "text",
+      "id": "collection_one_label",
+      "label": "Tab 1 Label",
+      "default": "Boys"
+    },
+    {
+      "type": "collection",
+      "id": "collection_two",
+      "label": "Second Collection (Tab 2)"
+    },
+    {
+      "type": "text",
+      "id": "collection_two_label",
+      "label": "Tab 2 Label",
+      "default": "Girls"
+    },
+    {
+      "type": "number",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Tabs Section",
+      "category": "Products"
+    }
+  ]
+}
+{% endschema %}
+
+<div id="DP--{{ section.id }}" class="wbs-pck__section">
+
+  <!-- Tab buttons -->
+  <div class="wbs-pck__tab-buttons">
+    <button class="active" data-tab="tab1-{{ section.id }}">
+      {{ section.settings.collection_one_label }}
+    </button>
+    <button data-tab="tab2-{{ section.id }}">
+      {{ section.settings.collection_two_label }}
+    </button>
+  </div>
+
+  <!-- Tab content: First Collection -->
+  <div class="wbs-pck__tab-content active" id="tab1-{{ section.id }}">
+    <div class="wbs-pck__products">
+      {% section 'custom-video-collection' %}
+    </div>
+  </div>
+
+  <!-- Tab content: Second Collection -->
+  <div class="wbs-pck__tab-content" id="tab2-{{ section.id }}">
+    <div class="wbs-pck__products">
+        {% section 'custom-video-collection' %}  
+    </div>
+  </div>
+
+</div>
+
+<style>
+.wbs-pck__tab-buttons {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.wbs-pck__tab-buttons button {
+  padding: 8px 20px;
+  border: 1px solid #ddd;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 500;
+  border-radius: 6px;
+  transition: 0.3s;
+}
+
+.wbs-pck__tab-buttons button.active {
+  background: #000;
+  color: #fff;
+}
+
+.wbs-pck__tab-content {
+  display: none;
+}
+
+.wbs-pck__tab-content.active {
+  display: block;
+}
+
+.wbs-pck__products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px;
+}
+
+.wbs-pck__product-item {
+  border: 1px solid #eee;
+  padding: 10px;
+  text-align: center;
+  border-radius: 6px;
+  transition: 0.3s;
+}
+
+.wbs-pck__product-item:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  const section = document.querySelector("#DP--{{ section.id }}");
+  const buttons = section.querySelectorAll(".wbs-pck__tab-buttons button");
+  const contents = section.querySelectorAll(".wbs-pck__tab-content");
+
+  buttons.forEach(btn => {
+    btn.addEventListener("click", function(){
+      // Reset
+      buttons.forEach(b => b.classList.remove("active"));
+      contents.forEach(c => c.classList.remove("active"));
+
+      // Activate clicked
+      this.classList.add("active");
+      section.querySelector("#" + this.dataset.tab).classList.add("active");
+    });
+  });
+});
+</script>

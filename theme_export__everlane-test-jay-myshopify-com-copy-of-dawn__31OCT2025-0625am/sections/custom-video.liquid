@@ -1,0 +1,641 @@
+<style>
+  .video-tabs-section {
+    text-align: center;
+    padding: 40px 20px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  .video-tabs-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 30px;
+  }
+  .video-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+  .video-tab {
+    font-size: 1.5rem;
+    color: #888;
+    cursor: pointer;
+    padding-bottom: 4px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease;
+  }
+  .video-tab.active {
+    color: #222;
+    border-bottom: 2px solid #222;
+    font-weight: 600;
+  }
+  .video-carousel-container {
+    position: relative;
+    margin: 0 auto;
+    max-width: 1200px;
+  }
+  .video-carousel {
+    display: flex;
+    gap: 20px;
+    justify-content: flex-start;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    padding: 10px 0;
+    margin: 0 50px;
+  }
+  .video-item {
+    flex: 0 0 calc(20% - 16px);
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+    overflow: hidden;
+    opacity: 0.6;
+    transform: scale(0.95);
+  }
+  .video-item.focused {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  }
+  .video-thumbnail {
+    width: 100%;
+    height: 200px;
+    position: relative;
+    overflow: hidden;
+  }
+  .video-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  .video-item.focused .video-thumbnail img {
+    transform: scale(1.05);
+  }
+  .play-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+  .video-item:hover .play-icon {
+    opacity: 1;
+  }
+  .video-info {
+    padding: 15px;
+    text-align: center;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .video-item-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 1.1rem;
+  }
+  .video-product {
+    margin: 8px 0;
+    font-size: 0.9rem;
+    color: #555;
+  }
+  .video-price {
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #222;
+  }
+  .buy-buttons-container {
+    width: 100%;
+    margin-top: 10px;
+  }
+  .carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.8rem;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    transition: all 0.2s ease;
+  }
+  .carousel-arrow.left {
+    left: 0;
+  }
+  .carousel-arrow.right {
+    right: 0;
+  }
+  .carousel-arrow:hover {
+    background: #f5f5f5;
+    transform: translateY(-50%) scale(1.1);
+  }
+  .carousel-arrow.hidden {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .carousel-arrow.hidden:hover {
+    transform: translateY(-50%);
+    background: #fff;
+  }
+  .video-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .video-modal.active {
+    visibility: visible;
+    opacity: 1;
+  }
+  .video-modal-content {
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    max-width: 900px;
+    width: 90%;
+    max-height: 90vh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto;
+  }
+  .video-modal-player {
+    width: 100%;
+    height: 0;
+    padding-bottom: 56.25%;
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .video-modal-player video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+  }
+  .video-modal-info {
+    text-align: center;
+    width: 100%;
+  }
+  .video-modal-title {
+    font-weight: 600;
+    font-size: 1.3rem;
+    margin-bottom: 8px;
+  }
+  .video-modal-product {
+    margin-bottom: 8px;
+    color: #555;
+    font-size: 1.1rem;
+  }
+  .video-modal-price {
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #222;
+    font-size: 1.2rem;
+  }
+  .video-modal-buy-buttons {
+    width: 100%;
+    margin-top: 15px;
+  }
+  .video-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    font-size: 1.8rem;
+    background: #eee;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 100;
+    transition: background 0.2s;
+  }
+  .video-modal-close:hover {
+    background: #ddd;
+  }
+
+  /* Responsive styles */
+  @media (max-width: 1024px) {
+    .video-item {
+      flex: 0 0 calc(25% - 15px);
+    }
+  }
+  @media (max-width: 768px) {
+    .video-tabs-title {
+      font-size: 2rem;
+    }
+    .video-tabs {
+      gap: 20px;
+    }
+    .video-tab {
+      font-size: 1.2rem;
+    }
+    .video-item {
+      flex: 0 0 calc(33.333% - 14px);
+    }
+    .video-carousel {
+      margin: 0 40px;
+    }
+  }
+  @media (max-width: 576px) {
+    .video-tabs-section {
+      padding: 30px 15px;
+    }
+    .video-tabs-title {
+      font-size: 1.8rem;
+    }
+    .video-tabs {
+      flex-direction: column;
+      gap: 15px;
+    }
+    .video-item {
+      flex: 0 0 calc(100% - 10px);
+      min-height: 350px;
+    }
+    .video-carousel {
+      margin: 0 35px;
+    }
+    .carousel-arrow {
+      width: 35px;
+      height: 35px;
+      font-size: 1.5rem;
+    }
+    .video-modal-content {
+      padding: 20px;
+    }
+  }
+</style>
+
+
+<div class="video-tabs-section" id="videoTabsSection">
+  <div class="video-tabs-title">{{ section.settings.section_title }}</div>
+  <div class="video-tabs">
+    <div class="video-tab active" data-tab="irl">In Real Life</div>
+    <div class="video-tab" data-tab="say">What They Say</div>
+  </div>
+  
+  <div class="video-carousel-container">
+    <div class="video-carousel" id="videoCarousel">
+      {% for block in section.blocks %}
+        <div class="video-item" 
+             data-index="{{ forloop.index0 }}" 
+             data-tab="{{ block.settings.tab }}" 
+             data-product-handle="{{ block.settings.product.handle }}">
+          
+          <div class="video-thumbnail">
+            {% if block.settings.thumbnail %}
+              <img src="{{ block.settings.thumbnail | img_url: '400x' }}" alt="{{ block.settings.title }}" loading="lazy">
+            {% else %}
+              <div style="width:100%;height:100%;background:#eee;display:flex;align-items:center;justify-content:center;">
+                <span class="play-icon">▶</span>
+              </div>
+            {% endif %}
+            <span class="play-icon">▶</span>
+          </div>
+
+          <!-- Hidden video wrapper for modal -->
+          <div class="hidden-video" style="display:none;">
+            {% case block.settings.video_choice %}
+              {% when "external" %}
+                {% if block.settings.external_video != blank %}
+                  {{ block.settings.external_video | video_url: 'medium' | video_tag }}
+                {% endif %}
+
+              {% when "uploaded" %}
+                {% if block.settings.uploaded_video != blank %}
+                  {{ block.settings.uploaded_video | video_tag: controls: true, autoplay: false, muted: false, loop: false }}
+                {% endif %}
+
+              {% when "mp4" %}
+                {% if block.settings.mp4_video_url != blank %}
+                  <video controls>
+                    <source src="{{ block.settings.mp4_video_url }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                  </video>
+                {% endif %}
+            {% endcase %}
+          </div>
+
+          <div class="video-info">
+            <div class="video-item-title">{{ block.settings.title }}</div>
+            {% if block.settings.product %}
+              <div class="video-product">{{ block.settings.product.title }}</div>
+              <div class="video-price">{{ block.settings.product.price | money }}</div>
+              <div class="buy-buttons-container">
+                {% render 'buy-buttons', product: block.settings.product %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="carousel-arrow left">&#8592;</div>
+    <div class="carousel-arrow right">&#8594;</div>
+  </div>
+  
+  <!-- Video Modal -->
+  <div class="video-modal" id="videoModal">
+    <div class="video-modal-content">
+      <span class="video-modal-close">&times;</span>
+      <div class="video-modal-player" id="modalVideoContainer"></div>
+      <div class="video-modal-info">
+        <div class="video-modal-title" id="modalTitle"></div>
+        <div class="video-modal-product" id="modalProduct"></div>
+        <div class="video-modal-price" id="modalPrice"></div>
+        <div class="video-modal-buy-buttons" id="modalBuyButtons"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const tabs = document.querySelectorAll('.video-tab');
+  const videoItems = document.querySelectorAll('.video-item');
+  const carousel = document.getElementById('videoCarousel');
+  const leftArrow = document.querySelector('.carousel-arrow.left');
+  const rightArrow = document.querySelector('.carousel-arrow.right');
+  const modal = document.getElementById('videoModal');
+  const modalClose = document.querySelector('.video-modal-close');
+  const modalVideoContainer = document.getElementById('modalVideoContainer');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalProduct = document.getElementById('modalProduct');
+  const modalPrice = document.getElementById('modalPrice');
+  const modalBuyButtons = document.getElementById('modalBuyButtons');
+
+  let currentTab = 'irl';
+  let currentIndex = 0;
+  let itemsPerView = calculateItemsPerView();
+  let focusedIndex = 0;
+  
+  function calculateItemsPerView() {
+    if (window.innerWidth < 576) return 1;
+    if (window.innerWidth < 768) return 2;
+    if (window.innerWidth < 1024) return 3;
+    return 4;
+  }
+  
+  function init() {
+    filterVideosByTab(currentTab);
+    setupEventListeners();
+    window.addEventListener('resize', handleResize);
+    setTimeout(() => { setFocusedItem(0); }, 100);
+  }
+  
+  function filterVideosByTab(tab) {
+    videoItems.forEach(item => {
+      if (item.getAttribute('data-tab') === tab) {
+        item.style.display = 'flex';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+    currentIndex = 0;
+    focusedIndex = 0;
+    updateCarousel();
+    setFocusedItem(0);
+  }
+  
+  function setFocusedItem(index) {
+    const visibleItems = Array.from(videoItems).filter(item => 
+      item.getAttribute('data-tab') === currentTab && item.style.display !== 'none'
+    );
+    if (visibleItems.length === 0) return;
+    videoItems.forEach(item => item.classList.remove('focused'));
+    if (visibleItems[index]) {
+      visibleItems[index].classList.add('focused');
+      focusedIndex = index;
+    }
+    ensureFocusedItemInView();
+  }
+  
+  function ensureFocusedItemInView() {
+    const visibleItems = Array.from(videoItems).filter(item => 
+      item.getAttribute('data-tab') === currentTab && item.style.display !== 'none'
+    );
+    if (visibleItems.length === 0) return;
+    if (focusedIndex < currentIndex) {
+      currentIndex = focusedIndex;
+    } else if (focusedIndex >= currentIndex + itemsPerView) {
+      currentIndex = focusedIndex - Math.floor(itemsPerView / 2);
+    }
+    updateCarousel();
+  }
+  
+  function updateCarousel() {
+    const visibleItems = Array.from(videoItems).filter(item => 
+      item.getAttribute('data-tab') === currentTab && item.style.display !== 'none'
+    );
+    if (visibleItems.length === 0) return;
+    const itemWidth = visibleItems[0].offsetWidth + 20;
+    carousel.scrollLeft = currentIndex * itemWidth;
+    leftArrow.classList.toggle('hidden', currentIndex <= 0);
+    rightArrow.classList.toggle('hidden', currentIndex >= visibleItems.length - itemsPerView);
+  }
+  
+  function setupEventListeners() {
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentTab = tab.getAttribute('data-tab');
+        filterVideosByTab(currentTab);
+      });
+    });
+    leftArrow.addEventListener('click', () => {
+      const visibleItems = Array.from(videoItems).filter(item => 
+        item.getAttribute('data-tab') === currentTab && item.style.display !== 'none'
+      );
+      if (currentIndex > 0) {
+        currentIndex--;
+        updateCarousel();
+        setFocusedItem(currentIndex + Math.floor(itemsPerView / 2));
+      }
+    });
+    rightArrow.addEventListener('click', () => {
+      const visibleItems = Array.from(videoItems).filter(item => 
+        item.getAttribute('data-tab') === currentTab && item.style.display !== 'none'
+      );
+      if (currentIndex < visibleItems.length - itemsPerView) {
+        currentIndex++;
+        updateCarousel();
+        setFocusedItem(currentIndex + Math.floor(itemsPerView / 2));
+      }
+    });
+    videoItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const title = item.querySelector('.video-item-title').textContent;
+        const productElement = item.querySelector('.video-product');
+        const priceElement = item.querySelector('.video-price');
+        const product = productElement ? productElement.textContent : '';
+        const price = priceElement ? priceElement.textContent : '';
+        const productHandle = item.getAttribute('data-product-handle');
+        const hiddenVideo = item.querySelector('.hidden-video').innerHTML;
+        openModal(hiddenVideo, title, product, price, productHandle);
+      });
+    });
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  }
+  
+  function openModal(videoHtml, title, product, price, productHandle) {
+    modalVideoContainer.innerHTML = videoHtml;
+    modalTitle.textContent = title;
+    if (product) {
+      modalProduct.textContent = product;
+      modalPrice.textContent = price;
+      if (productHandle) {
+        modalBuyButtons.innerHTML = `<a href="/products/${productHandle}" class="button button--primary">View Product</a>`;
+      } else {
+        modalBuyButtons.innerHTML = '';
+      }
+    } else {
+      modalProduct.textContent = '';
+      modalPrice.textContent = '';
+      modalBuyButtons.innerHTML = '';
+    }
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  
+  function closeModal() {
+    modal.classList.remove('active');
+    document.body.style.overflow = 'auto';
+    modalVideoContainer.innerHTML = '';
+  }
+  
+  function handleResize() {
+    itemsPerView = calculateItemsPerView();
+    updateCarousel();
+    ensureFocusedItemInView();
+  }
+  
+  init();
+});
+</script>
+
+{% schema %}
+{
+  "name": "Video With Tab Section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title",
+      "default": "Real Stories, Real Smiles"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video_block",
+      "name": "Video Block",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Video Title",
+          "default": "Customer Video"
+        },
+        {
+          "type": "select",
+          "id": "tab",
+          "label": "Tab",
+          "options": [
+            { "value": "irl", "label": "In Real Life" },
+            { "value": "say", "label": "What They Say" }
+          ],
+          "default": "irl"
+        },
+        {
+          "type": "select",
+          "id": "video_choice",
+          "label": "Video Type",
+          "options": [
+            { "value": "external", "label": "External (YouTube/Vimeo)" },
+            { "value": "uploaded", "label": "Uploaded Video" },
+            { "value": "mp4", "label": "MP4 URL" }
+          ],
+          "default": "external"
+        },
+        {
+          "type": "text",
+          "id": "external_video",
+          "label": "External Video URL (YouTube/Vimeo)"
+        },
+        {
+          "type": "video",
+          "id": "uploaded_video",
+          "label": "Upload Video"
+        },
+        {
+          "type": "text",
+          "id": "mp4_video_url",
+          "label": "MP4 Video URL"
+        },
+        {
+          "type": "image_picker",
+          "id": "thumbnail",
+          "label": "Custom thumbnail (optional)"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product (optional)"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Video With Tab Section",
+      "category": "Video"
+    }
+  ]
+}
+{% endschema %}

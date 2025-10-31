@@ -1,0 +1,150 @@
+
+<!-- Cart Drawer -->
+<div id="cart-drawer" class="cart-drawer">
+  <div class="cart-header">
+    <h2>Your Cart</h2>
+    <button id="close-cart">✕</button>
+  </div>
+
+  <div class="cart-items"></div>
+
+  <div class="cart-footer">
+    <p>Total: <span id="cart-total">$0.00</span></p>
+    <a href="/checkout" class="checkout-btn">Checkout</a>
+  </div>
+</div>
+
+<style>
+  .cart-drawer {
+    position: fixed;
+    top: 0;
+    right: -400px;
+    width: 400px;
+    height: 100%;
+    background: #fff;
+    box-shadow: -2px 0 10px rgba(0,0,0,0.2);
+    transition: right 0.3s ease;
+    z-index: 9999;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .cart-drawer.open { right: 0; }
+  .cart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+  .cart-items { max-height: 60vh; overflow-y: auto; margin-bottom: 20px; }
+  .cart-item { display: flex; align-items: center; margin-bottom: 15px; gap: 10px; }
+  .cart-item img { width: 60px; height: 60px; object-fit: cover; border: 1px solid #ddd; border-radius: 4px; }
+  .cart-item-details p { margin: 2px 0; font-size: 14px; }
+  .remove-item { background: transparent; border: none; font-size: 16px; cursor: pointer; color: #888; }
+  .remove-item:hover { color: red; }
+  .checkout-btn { display: block; background: #000; color: #fff; text-align: center; padding: 12px; text-decoration: none; font-weight: bold; border-radius: 4px; }
+  .checkout-btn:hover { background: #333; }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const cartDrawer = document.getElementById("cart-drawer");
+  const closeBtn = document.getElementById("close-cart");
+  const cartItemsContainer = document.querySelector(".cart-items");
+  const cartTotal = document.getElementById("cart-total");
+  const openCartBtn = document.getElementById("open-cart");
+  const cartCount = document.getElementById("cart-count");
+
+  // ✅ Close Drawer
+  closeBtn.addEventListener("click", () => {
+    cartDrawer.classList.remove("open");
+  });
+
+  // ✅ Open Drawer from Header Button
+  openCartBtn.addEventListener("click", () => {
+    cartDrawer.classList.add("open");
+    fetchCart();
+  });
+
+  // ✅ Fetch Cart & Render
+  async function fetchCart() {
+    try {
+      const res = await fetch("/cart.js");
+      const cart = await res.json();
+      renderCart(cart);
+    } catch (err) {
+      console.error("Failed to fetch cart:", err);
+    }
+  }
+
+  // ✅ Render Cart Items
+  function renderCart(cart) {
+    cartItemsContainer.innerHTML = "";
+
+    if (!cart.items || cart.items.length === 0) {
+      cartItemsContainer.innerHTML = "<p>Your cart is empty.</p>";
+      cartTotal.innerText = "$0.00";
+      cartCount.innerText = "0";
+      return;
+    }
+
+    cart.items.forEach((item, index) => {
+      const imageUrl = item.image || (item.featured_image && item.featured_image.src) || "https://via.placeholder.com/60";
+      const itemPrice = item.final_line_price !== undefined 
+                        ? item.final_line_price / 100 
+                        : (item.price * item.quantity) / 100;
+
+      const itemHTML = `
+        <div class="cart-item">
+          <img src="${imageUrl}" alt="${item.product_title}">
+          <div class="cart-item-details">
+            <p><strong>${item.product_title}</strong></p>
+            <p>Qty: ${item.quantity}</p>
+            <p>${itemPrice.toLocaleString("en-US", { style: "currency", currency: "USD" })}</p>
+          </div>
+          <button class="remove-item" data-line="${index + 1}">✕</button>
+        </div>
+      `;
+      cartItemsContainer.insertAdjacentHTML("beforeend", itemHTML);
+    });
+
+    cartTotal.innerText = (cart.total_price / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
+    updateCartCount(cart);
+  }
+
+  // ✅ Update Header Cart Count
+  function updateCartCount(cart) {
+    const totalItems = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+    cartCount.innerText = totalItems;
+  }
+
+  // ✅ Remove Item
+  cartItemsContainer.addEventListener("click", (e) => {
+    if (e.target.classList.contains("remove-item")) {
+      const line = parseInt(e.target.dataset.line);
+      fetch("/cart/change.js", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ line: line, quantity: 0 })
+      })
+      .then(() => fetchCart())
+      .catch(err => console.error("Remove item failed:", err));
+    }
+  });
+
+  // ✅ Override Add-to-Cartp
+  document.addEventListener("submit", function(e) {
+    e.preventDefault(); 
+    const form = e.target;
+    if (form.matches("form[action^='/cart/add']")) {
+      e.preventDefault();
+      const formData = new FormData(form);
+
+      fetch("/cart/add.js", { method: "POST", body: formData })
+        .then(res => res.json())
+        .then(() => {
+          cartDrawer.classList.add("open"); // open drawer immediately
+          fetchCart(); // update drawer items & count
+        })
+        .catch(err => console.error("Add to cart failed:", err));
+    }
+  });
+
+  // ✅ Initial Cart Load (page reload fix)
+  fetchCart();
+});
+</script>

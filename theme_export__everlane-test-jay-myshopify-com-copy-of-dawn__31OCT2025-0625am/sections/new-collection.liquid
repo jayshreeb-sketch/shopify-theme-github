@@ -1,0 +1,352 @@
+{% schema %}
+{
+  "name": "Product Grid with Variant",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Choose Collection"
+    },
+    {
+      "type": "number",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+       "name": "Product Grid with Variant"
+    }
+  ]
+}
+{% endschema %}
+
+<div class="product-grid">
+  {% if section.settings.collection != blank %}
+    {% assign products = section.settings.collection.products %}
+    <div class="grid container">
+      {% for product in products %}
+        <div class="product-card" data-product-id="{{ product.id }}" style="position:relative;">
+          <!-- Product Image -->
+          <a href="{{ product.url }}" class="product-card__image">
+            <img 
+              src="{{ product.featured_image | img_url: '400x400' }}" 
+              alt="{{ product.title }}" 
+              class="product-image"
+              id="product-image-{{ product.id }}">
+          </a>
+          
+          <!-- Product Title -->
+          <h3 class="product-title">{{ product.title }}</h3>
+
+          <!-- Product Price -->
+          <p class="product-price" id="product-price-{{ product.id }}">
+            {{ product.price | money }}
+          </p>
+
+         <!-- Wishlist Heart Icon -->
+      <button 
+  class="wishlist-btn" 
+  data-product-handle="{{ product.handle }}" 
+  aria-pressed="false" 
+  aria-label="Add to wishlist"
+>
+  <svg viewBox="0 0 24 24" class="heart" width="30" height="30">
+    <path class="heart-path"
+      d="M12 21s-7.5-4.8-9.3-7.1C.9 11.3 3 6.5 7.6 6.5c2.2 0 3.4 1.3 4.4 2.7.9-1.3 2.2-2.7 4.4-2.7 4.6 0 6.7 4.8 4.9 7.4C19.5 16.2 12 21 12 21z"
+      stroke="#e0245e"
+      fill="none"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"/>
+  </svg>
+</button>
+          <div>
+          <!-- Variant Options -->
+          {% for option in product.options_with_values %}
+            <div class="variant-option" data-option="{{ option.name }}">
+              <label>{{ option.name }}</label>
+              <div class="variant-values">
+                {% for value in option.values %}
+                {% if option.name == "Color" %}
+                        <button 
+                          class="variant-swatch color-swatch" 
+                          style="background-color: {{ value | downcase }};"
+                          data-option="{{ option.name }}"
+                          data-value="{{ value }}"
+                          data-product-id="{{ product.id }}">
+                        </button>
+                      {% else %}
+                        <button 
+                          class="variant-swatch text-swatch" 
+                          data-option="{{ option.name }}"
+                          data-value="{{ value }}"
+                          data-product-id="{{ product.id }}">
+                          {{ value }}
+                        </button>
+                      {% endif %}
+
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+          </div>
+
+          
+          <!-- Add to cart -->
+          <div class="parent-div">
+            {% comment %} <input type="hidden" name="id" class="selected-variant-id" id="variant-id-{{ product.id }}"> {% endcomment %}
+            {% render 'collection-add-to-cart' , product: product %}
+          </div>
+        </div>
+
+    
+
+        <!-- Product JSON -->
+        <script type="application/json" id="product-data-{{ product.id }}">
+          {{ product | json }}
+        </script>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+<style>
+  .wishlist-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  position: absolute;
+  top: 10px;
+  left: 10px;
+}
+
+.wishlist-btn .heart-path {
+  stroke: #e0245e;
+  fill: none;
+  transition: fill 0.35s ease;
+}
+
+.wishlist-btn.active .heart-path {
+  fill: #e0245e;
+  transition: fill 0.35s ease 0.25s;
+}
+
+@keyframes pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.18); }
+  100% { transform: scale(1.06); }
+}
+.wishlist-btn.active .heart {
+  animation: pop 220ms ease-out;
+}
+
+</style>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: auto auto auto auto;
+    gap: 20px;
+  }
+  .container{
+    max-width: 1265px;
+    margin: auto;
+  }
+
+  img{
+    width: 250px;
+    height: 400px;
+    object-fit: cover;
+  }
+  .variant-values {
+    display: flex;
+    gap: 8px;
+    margin: 8px 0;
+  }
+
+  .color-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #ddd;
+    cursor: pointer;
+  }
+  .color-swatch.active {
+    border: 2px solid #000;
+  }
+
+  .text-swatch {
+    padding: 6px 12px;
+    border: 1px solid #aaa;
+    border-radius: 20px;
+    cursor: pointer;
+    background: #fff;
+  }
+  .text-swatch.active {
+    background: #000;
+    color: #fff;
+  }
+
+@media (max-width: 480px){
+   .grid{
+    grid-template-columns: auto;
+    gap: 10px;
+    text-align: center;
+  }
+  img{
+    width: 100px;
+    height: 200px;
+  }
+  .add-to-cart-btn{
+    width: 100px;
+  }
+  .product_title{
+    font-size: 18px;
+  }
+}
+</style>
+
+<script>
+  // Safe moneyFormat
+  window.moneyFormat = {{ shop.money_format | json }};
+  window.shopCurrency = "{{ shop.currency }}";
+  window.currencySymbol = "{{ cart.currency.symbol }}";
+</script>
+
+<script>
+
+function formatMoney(cents) {
+  if (typeof cents === "string") {
+    cents = cents.replace(".", "");
+  }
+  let value = (cents / 100).toFixed(2);
+
+  if (window.shopCurrency === "INR") {
+    return "Rs. " + value;   // custom INR symbol
+  }
+
+  return window.currencySymbol + value; // default for other currencies
+}
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".product-card").forEach((card) => {
+    const productData = JSON.parse(
+      document.querySelector(`#product-data-${card.dataset.productId}`).textContent
+    );
+
+    let selectedOptions = {};
+
+    // Default: select first variant
+    if (productData.variants.length > 0) {
+      const firstVariant = productData.variants[0];
+      productData.options.forEach((optName, i) => {
+        selectedOptions[optName] = firstVariant.options[i];
+        const btn = card.querySelector(
+          `.variant-swatch[data-option="${optName}"][data-value="${firstVariant.options[i]}"]`
+        );
+        if (btn) btn.classList.add("active");
+      });
+      card.querySelector(".selected-variant-id").value = firstVariant.id;
+    }
+
+    // Swatch click handler
+    card.querySelectorAll(".variant-swatch").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+
+        const optionName = btn.dataset.option;
+        const value = btn.dataset.value;
+        selectedOptions[optionName] = value;
+
+        btn.closest(".variant-values")
+          .querySelectorAll(".variant-swatch")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const matchedVariant = productData.variants.find((v) =>
+          productData.options.every((optName, i) => v.options[i] === selectedOptions[optName])
+        );
+
+        if (matchedVariant) {
+          card.querySelector(".selected-variant-id").value = matchedVariant.id;
+
+          
+          card.querySelector(`#product-price-${productData.id}`).innerText =
+            formatMoney(matchedVariant.price, window.moneyFormat);
+
+          if (matchedVariant.featured_image) {
+            let imgUrl = matchedVariant.featured_image.src.replace(/(\.[^.?]+)(\?.*)?$/, "_400x400$1");
+            card.querySelector(`#product-image-${productData.id}`).src = imgUrl;
+          }
+        }
+      });
+    });
+  });
+});
+
+</script>
+
+<script>
+document.addEventListener("click", function (e) {
+  const btn = e.target.closest(".wishlist-btn");
+  if (!btn) return;
+
+  let handle = btn.dataset.productHandle;
+  if (!handle) {
+    console.error("Product handle missing on button!");
+    return;
+  }
+
+  let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+  // Toggle wishlist
+  if (wishlist.includes(handle)) {
+    wishlist = wishlist.filter(h => h !== handle);
+    btn.classList.remove("active");
+    btn.setAttribute("aria-pressed", "false");
+  } else {
+    wishlist.push(handle);
+    btn.classList.add("active");
+    btn.setAttribute("aria-pressed", "true");
+  }
+
+  // Save to localStorage
+  localStorage.setItem("wishlist", JSON.stringify(wishlist));
+
+  // Update counter if exists
+  const counter = document.getElementById("wishlist-count");
+  if (counter) counter.innerText = wishlist.length;
+});
+
+// On page load → restore wishlist state
+document.addEventListener("DOMContentLoaded", () => {
+  let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+  document.querySelectorAll(".wishlist-btn").forEach(btn => {
+    let handle = btn.dataset.productHandle;
+    if (wishlist.includes(handle)) {
+      btn.classList.add("active");
+      btn.setAttribute("aria-pressed", "true");
+    }
+  });
+
+  const counter = document.getElementById("wishlist-count");
+  if (counter) counter.innerText = wishlist.length;
+});
+
+
+
+</script>
+
+<script>
+document.querySelectorAll('.wishlist-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('active');
+  });
+});
+
+</script>
+

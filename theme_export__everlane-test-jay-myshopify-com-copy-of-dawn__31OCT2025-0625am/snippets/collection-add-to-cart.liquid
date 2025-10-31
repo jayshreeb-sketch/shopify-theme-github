@@ -1,0 +1,60 @@
+<div class="new-collection">
+    <input type="hidden" name="id" class="selected-variant-id" id="variant-id-{{ product.id }}">
+    <button type="button" name="add" id="collection-cart-{{product.id}}" style="width: 200px;background: black;color: white;cursor:pointer;padding: 10px;font-size:18+px;"> Add to cart </button>
+</div> 
+
+<script>
+
+
+        function refreshCartBubble() {
+        $.get('/?section_id=header', function(sectionHtml) {
+            let newBubble = $(sectionHtml).find('#cart-icon-bubble').html();
+            console.log(newBubble);
+            if (newBubble) {
+            $('#cart-icon-bubble').html(newBubble);
+            }
+        });
+        }
+
+
+    $(document).on('click', '#collection-cart-{{product.id}}', function(){
+        let getvarintid = $(this).parents('.new-collection').find('#variant-id-{{ product.id }}').val();
+   
+    let formobj = {
+        quantity: 1,
+        id: getvarintid
+    };
+
+          $.ajax({
+            type: "POST",
+            url: "/cart/add.js",
+            data: formobj,
+            dataType: "json",
+        success: function(data){
+            console.log('success');
+
+            // Open drawer
+            $("cart-drawer").addClass("active").removeClass("is-empty");
+            $(".drawer__inner-empty").hide();
+
+
+            // Refresh cart drawer content
+            $.get('/?section_id=cart-drawer', function(sectionHtml){
+                let drawerContent = $(sectionHtml).find('cart-drawer').html();
+                $('cart-drawer').html(drawerContent);
+            });
+
+
+             // Refresh bubble count without reload
+            refreshCartBubble();
+             
+        },
+        error: function(xhr, status, error){
+            console.error("Error adding to cart:", error);
+        }
+    });
+
+    });
+   
+
+</script>

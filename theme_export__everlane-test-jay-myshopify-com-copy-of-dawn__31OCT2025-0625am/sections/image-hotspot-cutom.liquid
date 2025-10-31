@@ -1,0 +1,155 @@
+<div class="hotspot-section" style="position: relative; max-width: 1000px; margin: 0 auto;">
+  <!-- Background Image -->
+  {% if section.settings.bg_image != blank %}
+    <img src="{{ section.settings.bg_image | image_url: width: 1600 }}" alt="Hotspot Image" style="width:100%; border-radius: 12px;">
+  {% endif %}
+
+  <!-- Hotspots -->
+  {% for block in section.blocks %}
+    {% assign product = block.settings.product %}
+    <div class="hotspot" 
+         style="top: {{ block.settings.top }}%; left: {{ block.settings.left }}%;" 
+         onclick="window.location.href='{{ block.settings.link | default: product.url }}'">
+      <span class="hotspot-dot">+</span>
+      <div class="hotspot-tooltip">
+        {% if block.settings.product_image != blank %}
+          <img src="{{ block.settings.product_image | image_url: width: 120 }}" alt="">
+        {% elsif product.featured_image %}
+          <img src="{{ product.featured_image | image_url: width: 120 }}" alt="{{ product.title }}">
+        {% endif %}
+        <p>
+          {% if block.settings.title != blank %}
+            {{ block.settings.title }}
+          {% elsif product.title %}
+            {{ product.title }}
+          {% endif %}
+        </p>
+        {% if product.price %}
+          <p>{{ product.price | money }}</p>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<style>
+  
+ .hotspot-section img {
+  width: 100%;
+  max-height: 500px; /* limit height */
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+  .hotspot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+  }
+  .hotspot-dot {
+    width: 25px;
+    height: 25px;
+    background: #ff4d4d;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+  .hotspot:hover .hotspot-dot {
+    background: #000;
+  }
+  .hotspot-tooltip {
+    display: none;
+    position: absolute;
+    top: -160px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    padding: 10px;
+    width: 170px;
+    text-align: center;
+    z-index: 99;
+  }
+  .hotspot-tooltip img {
+    width: 100%;
+    border-radius: 6px;
+    margin-bottom: 5px;
+  }
+  .hotspot-tooltip p {
+    margin: 5px 0;
+    font-size: 14px;
+  }
+  .hotspot:hover .hotspot-tooltip {
+    display: block;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Image Hotspot Section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "bg_image",
+      "label": "Background Image"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hotspot",
+      "name": "Hotspot",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Hotspot Title (optional)",
+          "default": "Product Name"
+        },
+        {
+          "type": "image_picker",
+          "id": "product_image",
+          "label": "Tooltip Image (optional)"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Select Product"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Custom Link (optional)"
+        },
+        {
+          "type": "range",
+          "id": "top",
+          "label": "Top Position (%)",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "left",
+          "label": "Left Position (%)",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image Hotspot"
+    }
+  ]
+}
+{% endschema %}
